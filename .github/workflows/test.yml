@@ -1,0 +1,31 @@
+name: test
+
+on:
+  push:
+    branches:
+      - test-bug
+      - test-fix
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.18.0'
+
+      - name: Set npm version
+        shell: powershell
+        run: npm.cmd install -g npm@10.9.3
+
+      - name: Run install.ps1
+        shell: powershell
+        run: |
+          $ProgressPreference = 'SilentlyContinue'
+          Write-Host "PS: $($PSVersionTable.PSVersion) | Node: $(node -v) | npm: $(npm.cmd -v)"
+          Get-Command npm -All | Format-Table Name, CommandType, Source -AutoSize
+          Set-StrictMode -Version Latest
+          $ErrorActionPreference = 'Stop'
+          .\install.ps1
